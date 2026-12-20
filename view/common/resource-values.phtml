@@ -91,7 +91,20 @@ foreach ($values as $term => $propertyData):
             <?php if ($showLocale && $valueLang): ?>
             <span class="language"><?php echo $valueLang; ?></span>
             <?php endif; ?>
+<?php
+            // A labelled MobyGames link names one version of the game (a record with Wii, PSP and DS
+            // material links each one's page). Show the version as text and the full address as the
+            // link, instead of Omeka's default, which shows only the label.
+            $uri = 'uri' === $valueType ? (string) $value->uri() : '';
+            $uriLabel = 'uri' === $valueType ? trim((string) $value->value()) : '';
+            $mobyVersion = ($uri !== '' && $uriLabel !== '' && $uriLabel !== $uri
+                && preg_match('~^https?://(www\.)?mobygames\.com/~i', $uri)) ? $uriLabel : null;
+?>
+            <?php if ($mobyVersion !== null): ?>
+            <span class="value-content"><span class="moby-version"><?php echo $escape($mobyVersion); ?>:</span> <a class="uri-value-link" target="_blank" href="<?php echo $escape($uri); ?>"><?php echo $escape($uri); ?></a></span>
+            <?php else: ?>
             <span class="value-content"><?php echo $filterLocale ? $value->asHtml($lang) : $value->asHtml(); ?></span>
+            <?php endif; ?>
             <?php if (!$value->isPublic()): ?>
                 <span class="o-icon-private" role="img" title="<?php echo $this->escapeHtml($translate('Private')); ?>" aria-label="<?php echo $this->escapeHtml($translate('Private')); ?>"></span>
             <?php endif; ?>
